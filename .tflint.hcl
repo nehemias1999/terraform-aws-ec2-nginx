@@ -1,5 +1,5 @@
 config {
-    call_module_tyoe = "local"
+    call_module_type = "local"
 }
 
 plugin "terraform" {
