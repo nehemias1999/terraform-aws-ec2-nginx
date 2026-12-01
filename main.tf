@@ -59,6 +59,7 @@ resource "aws_vpc_security_group_ingress_rule" "nginx_server_sg_ingress_ssh" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "nginx_server_sg_ingress_http" {
+  #checkov:skip=CKV_AWS_260:Public web server, HTTP open by design (revisit with ALB + HTTPS)
   security_group_id = aws_security_group.nginx_server_sg.id
   description       = "HTTP"
   cidr_ipv4         = var.allowed_http_cidr
@@ -99,8 +100,11 @@ resource "aws_key_pair" "nginx_server_ssh_key" {
 # EC2 instance running nginx
 # ---------------------------------------------------------------------------
 resource "aws_instance" "nginx_server" {
+  #checkov:skip=CKV_AWS_126:Detailed monitoring has extra cost, basic monitoring is enough for a lab
+  #checkov:skip=CKV2_AWS_41:IAM instance profile will be added in the SSM Session Manager iteration
   ami                    = data.aws_ami.al2023.id
   instance_type          = var.instance_type
+  ebs_optimized          = true
   key_name               = aws_key_pair.nginx_server_ssh_key.key_name
   vpc_security_group_ids = [aws_security_group.nginx_server_sg.id]
 
